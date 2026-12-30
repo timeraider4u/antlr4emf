@@ -1,0 +1,22 @@
+{
+  "rule": "list",
+  "tests": [
+    {
+      "name": "two pairs",
+      "input": "a = 1, b = 2",
+      "tokens": [
+        {"KEY": "a"}, {"WS": " "}, {"'='": "="}, {"WS": " "}, {"VALUE": "1"},
+        {"','": ","}, {"WS": " "},
+        {"KEY": "b"}, {"WS": " "}, {"'='": "="}, {"WS": " "}, {"VALUE": "2"}
+      ],
+      "tree": "(list (pair a = 1) , (pair b = 2) <EOF>)",
+      "model": {"class": "List", "pair": [{"key": "a", "value": "1"}, {"key": "b", "value": "2"}]}
+    },
+    {
+      "name": "one rule alone",
+      "rule": "pair",
+      "input": "c=3",
+      "model": {"class": "Pair", "key": "c", "value": "3"}
+    }
+  ]
+}

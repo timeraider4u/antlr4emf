@@ -14,8 +14,9 @@ needed.
 
 ## Status
 
-Work has started again after the 2017 proposal. The build is set up; no
-generator code exists yet.
+Work has started again after the 2017 proposal. The build is set up, and the
+first language is written by hand (`example-dotconfig/`, phase 1 of the plan);
+no generator code exists yet.
 
 The 2017 proposal, the ANTLR 4.5.4 snapshot and the original scripts are kept
 on the `legacy` branch and tag.
@@ -41,8 +42,9 @@ flowchart LR
 | --- | --- | --- |
 | `antlr4emf-generator/` | Turns a `.g4` grammar into an `.ecore` metamodel and its EMF classes | During the build |
 | `antlr4emf-runtime/` | Turns a parsed file into an EMF model; saves and loads models as XMI | When the application runs |
-| `antlr4emf-testing/` | Runs the test suites of a language | In tests |
+| `antlr4emf-testing/` | Runs the test suites of a language: tokens, syntax, parse tree and model | In tests |
 | `antlr4emf-gradle-plugin/` | The Gradle plugin `io.github.timeraider4u.antlr4emf`, which connects the other three; a build of its own | During the build |
+| `example-dotconfig/` | The Linux kernel's `.config` files as EMF models, with metamodel and model builder written by hand; not published | |
 | `testing/` | The test grammars from 2017; `testing/corner-cases/` describes the wanted metamodels | |
 
 The generator's tests record which alternative ANTLR reports as matched
@@ -69,6 +71,21 @@ ANTLR does not always say which alternative matched: it gives no number per
 group, and a wrong one for left recursion (see `AltNumberTest`). The proposed
 way is to match the ordered children of each node against the alternatives and
 groups of its rule.
+
+## Test suites
+
+A language's suites are JSON files `*.suite.json` in `src/test/suites/` of its
+module, next to the example files they name. A test runs in stages, so a
+failure shows which step is wrong: the tokens (if expected), the syntax (always),
+the parse tree (if expected) and the model (always), which must also survive
+saving and loading as XMI. Models are written as JSON:
+
+```json
+{"class": "Assignment", "name": "CONFIG_64BIT", "value": {"tristate": {"y": "y"}}}
+```
+
+See `LanguageSuites` in `antlr4emf-testing` for the format, and
+`example-dotconfig/src/test/suites/` for examples.
 
 ## Build
 

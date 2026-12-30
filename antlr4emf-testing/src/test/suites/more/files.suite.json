@@ -1,0 +1,10 @@
+{
+  "rule": "list",
+  "tests": [
+    {
+      "name": "input from a file",
+      "file": "lines.pairs",
+      "model": {"class": "List", "pair": [{"key": "x", "value": "10"}, {"key": "y", "value": "20"}]}
+    }
+  ]
+}

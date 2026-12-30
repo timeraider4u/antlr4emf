@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The metamodel of DotconfigParser.g4, written by hand by the mapping rules of the plan:
+  a class per parser rule, a containment reference per rule it uses, a string attribute per
+  token. Tokens with fixed text are left out where they are always there ('=', NEWLINE, EOF),
+  and kept where they tell alternatives apart (y, n, m). "line (NEWLINE line)*" is one list.
+-->
+<ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore"
+    name="dotconfig" nsURI="https://github.com/timeraider4u/antlr4emf/example/dotconfig"
+    nsPrefix="dotconfig">
+  <!-- file : line (NEWLINE line)* EOF -->
+  <eClassifiers xsi:type="ecore:EClass" name="File">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="line" lowerBound="1" upperBound="-1"
+        eType="#//Line" containment="true"/>
+  </eClassifiers>
+  <!-- line : entry? -->
+  <eClassifiers xsi:type="ecore:EClass" name="Line">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="entry" eType="#//Entry"
+        containment="true"/>
+  </eClassifiers>
+  <!-- entry : assignment | notSet -->
+  <eClassifiers xsi:type="ecore:EClass" name="Entry">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="assignment" eType="#//Assignment"
+        containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="notSet" eType="#//NotSet"
+        containment="true"/>
+  </eClassifiers>
+  <!-- assignment : NAME EQ value -->
+  <eClassifiers xsi:type="ecore:EClass" name="Assignment">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="name" lowerBound="1"
+        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="value" lowerBound="1"
+        eType="#//Value" containment="true"/>
+  </eClassifiers>
+  <!-- notSet : NOT_SET -->
+  <eClassifiers xsi:type="ecore:EClass" name="NotSet">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="not_set" lowerBound="1"
+        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+  </eClassifiers>
+  <!-- value : tristate | HEX | INT | STRING -->
+  <eClassifiers xsi:type="ecore:EClass" name="Value">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="tristate" eType="#//Tristate"
+        containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="hex"
+        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="int"
+        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="string"
+        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+  </eClassifiers>
+  <!-- tristate : Y | N | M -->
+  <eClassifiers xsi:type="ecore:EClass" name="Tristate">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="y"
+        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="n"
+        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="m"
+        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+  </eClassifiers>
+</ecore:EPackage>
