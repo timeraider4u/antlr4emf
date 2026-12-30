@@ -1,0 +1,31 @@
+# Every dependency version lives here, so update pull requests touch one line.
+[versions]
+java = "25"
+antlr = "4.13.2"
+# EMF 2.48 (the release of org.eclipse.emf.codegen.ecore 2.48.0). Its bundles have version
+# numbers of their own; these are the ones codegen.ecore 2.48.0 depends on.
+emf-ecore = "2.44.0"
+emf-ecore-xmi = "2.41.0"
+junit = "6.1.3"
+# Code checks (decision 12). Renovate finds a version through a library or a
+# toolVersion; any other version needs a "renovate:" comment naming its artifact.
+errorprone = "2.54.0"
+errorprone-plugin = "5.2.0"
+spotless = "8.12.0"
+# renovate: datasource=maven depName=com.google.googlejavaformat:google-java-format
+google-java-format = "2.0.0"
+checkstyle = "14.5.0"
+jacoco = "0.8.16"
+
+[libraries]
+antlr-runtime = { module = "org.antlr:antlr4-runtime", version.ref = "antlr" }
+antlr-tool = { module = "org.antlr:antlr4", version.ref = "antlr" }
+emf-ecore = { module = "org.eclipse.emf:org.eclipse.emf.ecore", version.ref = "emf-ecore" }
+emf-ecore-xmi = { module = "org.eclipse.emf:org.eclipse.emf.ecore.xmi", version.ref = "emf-ecore-xmi" }
+junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
+junit-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+errorprone-core = { module = "com.google.errorprone:error_prone_core", version.ref = "errorprone" }
+# Gradle plugins used by the convention plugins in build-logic
+errorprone-gradle-plugin = { module = "net.ltgt.gradle:gradle-errorprone-plugin", version.ref = "errorprone-plugin" }
+spotless-gradle-plugin = { module = "com.diffplug.spotless:spotless-plugin-gradle", version.ref = "spotless" }

@@ -1,0 +1,53 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gradle:
+    name: Gradle build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      # Also checks that the Gradle wrapper jar is genuine.
+      - uses: gradle/actions/setup-gradle@v6
+      # Compiles with Error Prone, checks formatting (Spotless) and limits (Checkstyle), tests.
+      # testCodeCoverageReport: one coverage report for all modules, sent to Codecov.
+      - run: ./gradlew build testCodeCoverageReport
+      - name: Upload reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports
+          path: |
+            */build/reports/tests/
+            */build/reports/checkstyle/
+      - name: Upload coverage
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: |
+            */build/reports/jacoco/test/
+            build/reports/jacoco/testCodeCoverageReport/
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v7
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          # The plugin is a build of its own, so it has a report of its own.
+          files: build/reports/jacoco/testCodeCoverageReport/testCodeCoverageReport.xml,antlr4emf-gradle-plugin/build/reports/jacoco/test/jacocoTestReport.xml
+          disable_search: true
+          fail_ci_if_error: true
