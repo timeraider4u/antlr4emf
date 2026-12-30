@@ -11,7 +11,7 @@ import org.gradle.api.plugins.antlr.AntlrPlugin;
 
 /**
  * Sets up a language module: a Java library whose grammars ANTLR compiles. The metamodel, the EMF
- * classes and the tests follow in phase 4 of the plan.
+ * classes and the tests follow later.
  */
 public final class Antlr4EmfPlugin implements Plugin<Project> {
 

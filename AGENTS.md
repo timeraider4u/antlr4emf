@@ -35,8 +35,10 @@ At most 400 lines per code file, every line counted (see README, Conventions). R
 
 - `main` is protected: every change goes through a pull request, which is squash-merged once the
   "Gradle build" check passes.
-- One pull request per phase of the plan, or per part of a phase. The title says what changes in
-  plain words and ends with the phase, such as "Set up the Gradle build, code checks and CI
-  (phase 0)". The description starts with "Phase N of the plan."
+- A pull request title says what changes in plain words, such as "Set up the Gradle build, code
+  checks and CI".
+- Work items of the plan (phases, milestones, steps, work packages) are named only in the project
+  document, as they change at any time. Code, comments, build files, README, this file, branch
+  names, commit messages and pull requests never name them.
 - Commit messages are plain sentences, without prefixes such as `feat:`, and say why as well as
   what.
