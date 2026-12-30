@@ -19,4 +19,8 @@ dependencyResolutionManagement {
 
 rootProject.name = "antlr4emf"
 
-include("antlr4emf-generator", "antlr4emf-runtime", "antlr4emf-testing")
+// One include per module: Renovate reads a call with three strings as a dependency
+// group:name:version and fails to look it up.
+include("antlr4emf-generator")
+include("antlr4emf-runtime")
+include("antlr4emf-testing")
