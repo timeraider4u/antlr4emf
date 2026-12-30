@@ -1,0 +1,42 @@
+# Notes for coding agents
+
+The plan, the decisions and the mapping rules are in the project document
+"antlr4emf: EMF models from ANTLR 4 grammars"
+(https://claude.ai/artifact/SA3VZVmGbZbbAkP6onZG6o). Record new findings and changed decisions
+there. The 2017 proposal is on the `legacy` branch and tag.
+
+## Build
+
+`./gradlew build` compiles with Error Prone, checks formatting (Spotless), size limits
+(Checkstyle and `checkFileLength`) and runs the tests. `./gradlew spotlessApply` formats the Java
+code. `antlr4emf-gradle-plugin/` is a build of its own: `./gradlew build` checks it too, but run its
+tasks with `../gradlew` inside it.
+
+## Coverage
+
+Codecov judges coverage; `codecov.yml` sets its targets. Bring in no second coverage tool.
+
+- Before pushing, run the tests with JaCoCo for each module you changed, for example
+  `./gradlew :antlr4emf-runtime:test :antlr4emf-runtime:jacocoTestReport`, or
+  `../gradlew test jacocoTestReport` in `antlr4emf-gradle-plugin`. Read the changed lines in
+  `build/reports/jacoco/test/jacocoTestReport.xml` and add tests for those not covered, so the
+  changed lines reach the patch target of 95%.
+- Plugin code that only runs when a build runs, such as a task's `doFirst`, `doLast` and lazy
+  providers, is not run by `ProjectBuilder`: test it by running the task's actions or reading its
+  inputs. Tests on `GradleRunner` run in another process and count for nothing.
+- Code moved to another file counts as changed lines too.
+
+## File length
+
+At most 400 lines per code file, every line counted (see README, Conventions). Run
+`./gradlew checkFileLength` before committing.
+
+## Commits and pull requests
+
+- `main` is protected: every change goes through a pull request, which is squash-merged once the
+  "Gradle build" check passes.
+- One pull request per phase of the plan, or per part of a phase. The title says what changes in
+  plain words and ends with the phase, such as "Set up the Gradle build, code checks and CI
+  (phase 0)". The description starts with "Phase N of the plan."
+- Commit messages are plain sentences, without prefixes such as `feat:`, and say why as well as
+  what.

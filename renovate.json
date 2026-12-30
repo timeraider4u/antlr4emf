@@ -1,0 +1,59 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:best-practices", ":semanticCommitsDisabled", "schedule:weekly"],
+  "minimumReleaseAge": "3 days",
+  "lockFileMaintenance": {
+    "enabled": true,
+    "automerge": true
+  },
+  "customManagers": [
+    {
+      "description": "Versions in libs.versions.toml that Renovate cannot find on its own, marked with a '# renovate:' comment.",
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)libs\\.versions\\.toml$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n[\\w-]+ = \"(?<currentValue>[^\"]+)\""
+      ]
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Merge non-major updates by itself once CI passes.",
+      "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest"],
+      "automerge": true
+    },
+    {
+      "description": "What ships to users is reviewed by hand, even minor updates. A new ANTLR may also change the alternative numbers that AltNumberTest records.",
+      "matchPackageNames": ["org.antlr:**", "org.eclipse.emf:**"],
+      "automerge": false
+    },
+    {
+      "description": "The EMF bundles belong to one EMF release, so they come in one pull request.",
+      "matchPackageNames": ["org.eclipse.emf:**"],
+      "groupName": "EMF"
+    },
+    {
+      "description": "Java 25 is the version users must have, so CI keeps building with it. Raise it by hand.",
+      "matchDepNames": ["java-jdk"],
+      "enabled": false
+    },
+    {
+      "description": "The code checks can fail the build on their own, so they come in one pull request.",
+      "matchPackageNames": [
+        "com.google.errorprone:**",
+        "net.ltgt.gradle:**",
+        "com.diffplug.spotless:**",
+        "com.google.googlejavaformat:**",
+        "com.puppycrawl.tools:**",
+        "org.jacoco:**"
+      ],
+      "groupName": "code checks"
+    },
+    {
+      "description": "One pull request for the non-major GitHub Actions updates.",
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["minor", "patch", "pinDigest", "digest"],
+      "groupName": "GitHub Actions"
+    }
+  ]
+}

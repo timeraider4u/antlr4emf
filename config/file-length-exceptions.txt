@@ -1,0 +1,5 @@
+# Code files allowed over the 400-line limit, one path per line, each with its reason above it.
+# The limit is the convention for every code file (see README, Conventions); keep this list short.
+
+# The C 2011 grammar by Sam Harwell, a test case under its own licence (see THIRD-PARTY-NOTICES.md).
+testing/complex-example/C.g4
