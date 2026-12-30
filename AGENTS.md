@@ -44,5 +44,8 @@ At most 400 lines per code file, every line counted (see README, Conventions). R
   pull request belongs to in full, as the project document has it, such as "Phase 1 of the plan:
   .config by hand". The body of a commit message may name it the same way, never in its first
   line.
+- Work items are never split into sub-tasks. If one is too big, or part of it does not belong
+  there, propose smaller items at the top level of the plan in the project document, and split
+  only once the owner confirms.
 - Commit messages are plain sentences, without prefixes such as `feat:`, and say why as well as
   what.
