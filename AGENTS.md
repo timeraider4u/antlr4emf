@@ -39,6 +39,10 @@ At most 400 lines per code file, every line counted (see README, Conventions). R
   checks and CI".
 - Work items of the plan (phases, milestones, steps, work packages) are named only in the project
   document, as they change at any time. Code, comments, build files, README, this file, branch
-  names, commit messages and pull requests never name them.
+  names, commit messages and pull request titles never name them.
+- The first line of a pull request description is the one exception: it names the work item the
+  pull request belongs to in full, as the project document has it, such as "Phase 1 of the plan:
+  .config by hand". The description stays out of `main`, as squash merges take their message from
+  the commits.
 - Commit messages are plain sentences, without prefixes such as `feat:`, and say why as well as
   what.
