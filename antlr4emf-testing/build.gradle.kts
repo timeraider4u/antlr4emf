@@ -1,6 +1,7 @@
 plugins {
     // For the test grammar Pairs.g4; the module has no grammar of its own.
     id("antlr4emf.antlr")
+    id("antlr4emf.language-tests")
 }
 
 description = "Runs the test suites of a language: tokens, syntax, parse tree and model"
@@ -15,9 +16,4 @@ dependencies {
 
 tasks.generateTestGrammarSource {
     packageName = "io.github.timeraider4u.antlr4emf.testing.pairs"
-}
-
-// The suites are read when the tests run.
-tasks.test {
-    inputs.files(fileTree("src/test/suites")).withPathSensitivity(PathSensitivity.RELATIVE)
 }

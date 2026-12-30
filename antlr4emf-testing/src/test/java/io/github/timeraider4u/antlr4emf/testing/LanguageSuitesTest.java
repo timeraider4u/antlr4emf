@@ -8,17 +8,20 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.DynamicContainer;
 import org.junit.jupiter.api.DynamicNode;
+import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.opentest4j.AssertionFailedError;
 
-/** Broken suites are reported with the file and the test. */
+/** The folder conventions: valid/, groups, rules/ and the expectation files. */
 class LanguageSuitesTest {
 
   @TempDir Path folder;
 
-  private LanguageSuites suitesIn(Path suites) {
+  private LanguageSuites suitesIn(Path root) {
     return new LanguageSuites() {
       @Override
       protected Language language() {
@@ -26,59 +29,76 @@ class LanguageSuitesTest {
       }
 
       @Override
-      protected Path suiteFolder() {
-        return suites;
+      protected Path suitesRoot() {
+        return root;
       }
     };
   }
 
-  private String errorFor(String suite) throws IOException {
-    Path file = folder.resolve("broken.suite.json");
-    Files.writeString(file, suite);
-    IOException error = assertThrows(IOException.class, () -> suitesIn(folder).suites());
-    return error.getMessage().replace(file.toString(), "broken.suite.json");
+  /** The tree of display names, such as {@code valid[a.pairs[syntax model]]}. */
+  private static String names(List<? extends DynamicNode> nodes) {
+    return nodes.stream()
+        .map(node ->
+            node instanceof DynamicContainer container
+                ? node.getDisplayName() + "[" + names(container.getChildren().toList()) + "]"
+                : node.getDisplayName())
+        .collect(Collectors.joining(" "));
+  }
+
+  private void write(String path, String text) throws IOException {
+    Path file = folder.resolve(path);
+    Files.createDirectories(file.getParent());
+    Files.writeString(file, text);
   }
 
   @Test
-  void folderWithoutSuitesFails() {
-    IOException error = assertThrows(IOException.class, () -> suitesIn(folder).suites());
-    assertEquals("no *.suite.json in " + folder.toAbsolutePath(), error.getMessage());
+  void foldersBecomeContainersAndExpectationFilesStages() throws IOException {
+    write("valid/a.pairs", "a=1");
+    write("valid/a.pairs.tokens.json", "[]");
+    write("valid/a.pairs.tree", "");
+    write("valid/a.pairs.xmi", "");
+    write("valid/.gitkeep", "");
+    write("basic/valid/b.pairs", "b=2");
+    write("basic/notes.txt", "not an example: outside valid/");
+    write("rules/pair/valid/c.pairs", "c=3");
+
+    assertEquals(
+        "basic[valid[b.pairs[syntax model]]] rules[pair[valid[c.pairs[syntax model]]]]"
+            + " valid[a.pairs[tokens syntax parse tree model]]",
+        names(suitesIn(folder).suites().toList()));
   }
 
   @Test
-  void suiteThatIsNoObjectFails() throws IOException {
-    assertEquals("broken.suite.json is not a JSON object", errorFor("[]"));
-    assertEquals("broken.suite.json is not a JSON object", errorFor("{"));
+  void examplesUnderRulesAreParsedFromThatRule() throws Throwable {
+    write("rules/pair/valid/c.pairs", "c=3");
+    DynamicContainer rules = (DynamicContainer) suitesIn(folder).suites().toList().get(0);
+    DynamicNode syntax = first(first(first(first(rules))));
+    ((DynamicTest) syntax).getExecutable().execute();
+  }
+
+  private static DynamicNode first(DynamicNode node) {
+    return ((DynamicContainer) node).getChildren().findFirst().orElseThrow();
   }
 
   @Test
-  void brokenTestsAreNamed() throws IOException {
-    assertEquals(
-        "broken.suite.json: a test has no name",
-        errorFor("{\"rule\": \"list\", \"tests\": [{\"input\": \"a=1\", \"model\": {}}]}"));
-    assertEquals(
-        "broken.suite.json: t: give either input or file",
-        errorFor("{\"rule\": \"list\", \"tests\": [{\"name\": \"t\", \"model\": {}}]}"));
-    assertEquals(
-        "broken.suite.json: t: the expected model is missing",
-        errorFor("{\"rule\": \"list\", \"tests\": [{\"name\": \"t\", \"input\": \"a=1\"}]}"));
-    assertEquals(
-        "broken.suite.json: t: no rule, in the test or the suite",
-        errorFor("{\"tests\": [{\"name\": \"t\", \"input\": \"a=1\", \"model\": {}}]}"));
+  void missingFolderFails() throws IOException {
+    Path missing = folder.resolve("none");
+    DynamicTest test = (DynamicTest) suitesIn(missing).suites().toList().get(0);
+    AssertionFailedError error =
+        assertThrows(AssertionFailedError.class, () -> test.getExecutable().execute());
+    assertEquals("no examples folder at " + missing.toAbsolutePath(), error.getMessage());
   }
 
   @Test
-  void stagesWithoutExpectationsAreLeftOut() throws IOException {
-    Files.writeString(
-        folder.resolve("short.suite.json"),
-        "{\"rule\": \"list\", \"tests\": [{\"name\": \"t\", \"input\": \"a=1\", \"tree\": null,"
-            + " \"model\": {}}]}");
-    List<DynamicNode> suites = suitesIn(folder).suites().toList();
-    DynamicContainer suite = (DynamicContainer) suites.get(0);
-    DynamicContainer test = (DynamicContainer) suite.getChildren().findFirst().orElseThrow();
-
-    assertEquals("short.suite.json", suite.getDisplayName());
-    assertEquals(
-        List.of("syntax", "model"), test.getChildren().map(DynamicNode::getDisplayName).toList());
+  void defaultsFollowTheConventions() {
+    LanguageSuites suites =
+        new LanguageSuites() {
+          @Override
+          protected Language language() {
+            return new PairsLanguage();
+          }
+        };
+    assertEquals(Path.of("src/test/antlr4emf/pairs"), suites.suitesRoot());
+    assertEquals(Boolean.getBoolean(LanguageSuites.UPDATE_PROPERTY), suites.updateExpected());
   }
 }

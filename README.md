@@ -74,18 +74,24 @@ groups of its rule.
 
 ## Test suites
 
-A language's suites are JSON files `*.suite.json` in `src/test/suites/` of its
-module, next to the example files they name. A test runs in stages, so a
-failure shows which step is wrong: the tokens (if expected), the syntax (always),
-the parse tree (if expected) and the model (always), which must also survive
-saving and loading as XMI. Models are written as JSON:
+A language's examples live in `src/test/antlr4emf/<language id>/` of its
+module, one file per test, the same way antlr4ide-lsp lays out its suites.
+Examples in `valid/` must parse from the start rule without errors; under
+`rules/<rule>/valid/` they are parsed from that rule. Any other folder is a
+group that holds `valid/` and groups again. Each example runs in stages, so a
+failure shows which step is wrong; next to `foo.config`:
 
-```json
-{"class": "Assignment", "name": "CONFIG_64BIT", "value": {"tristate": {"y": "y"}}}
-```
+| File | Stage | Needed |
+| --- | --- | --- |
+| `foo.config.tokens.json` | The lexer gives these tokens | Optional |
+| (none) | The file parses without errors | Always runs |
+| `foo.config.tree` | The parser builds this tree, one node per line | Optional |
+| `foo.config.xmi` | The model equals this one; it must survive XMI in any case | Optional |
 
-See `LanguageSuites` in `antlr4emf-testing` for the format, and
-`example-dotconfig/src/test/suites/` for examples.
+`./gradlew test -Dantlr4emf.updateExpected=true` writes the expected files from
+the current output: it rewrites those that exist and creates the `.xmi` files.
+Review the diff before committing. See `LanguageSuites` in `antlr4emf-testing`,
+and `example-dotconfig/src/test/antlr4emf/dotconfig/` for examples.
 
 ## Build
 

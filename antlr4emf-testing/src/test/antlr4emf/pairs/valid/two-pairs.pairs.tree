@@ -1,0 +1,11 @@
+list
+  pair
+    a
+    =
+    1
+  ,
+  pair
+    b
+    =
+    2
+  <EOF>

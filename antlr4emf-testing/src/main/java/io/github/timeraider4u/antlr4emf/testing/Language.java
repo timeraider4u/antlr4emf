@@ -13,6 +13,20 @@ import org.eclipse.emf.ecore.EObject;
 public interface Language {
 
   /**
+   * The language's id, the name of its folder of examples, such as {@code dotconfig}.
+   *
+   * @return the id
+   */
+  String id();
+
+  /**
+   * The rule a whole file is parsed from, such as {@code file}.
+   *
+   * @return the rule's name
+   */
+  String startRule();
+
+  /**
    * Creates the language's lexer.
    *
    * @param input the text to read

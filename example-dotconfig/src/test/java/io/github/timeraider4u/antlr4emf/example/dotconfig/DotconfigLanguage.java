@@ -14,6 +14,16 @@ import org.eclipse.emf.ecore.EObject;
 final class DotconfigLanguage implements Language {
 
   @Override
+  public String id() {
+    return "dotconfig";
+  }
+
+  @Override
+  public String startRule() {
+    return "file";
+  }
+
+  @Override
   public Lexer lexer(CharStream input) {
     return new DotconfigLexer(input);
   }

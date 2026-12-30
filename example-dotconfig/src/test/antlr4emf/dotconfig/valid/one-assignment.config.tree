@@ -1,0 +1,12 @@
+file
+  line
+    entry
+      assignment
+        CONFIG_A
+        =
+        value
+          tristate
+            y
+  \n
+  line
+  <EOF>

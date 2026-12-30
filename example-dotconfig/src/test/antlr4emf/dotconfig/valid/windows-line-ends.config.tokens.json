@@ -1,0 +1,10 @@
+[
+  {"type":"NAME","text":"CONFIG_A"},
+  {"type":"EQ","text":"="},
+  {"type":"Y","text":"y"},
+  {"type":"NEWLINE","text":"\r\n"},
+  {"type":"NAME","text":"CONFIG_B"},
+  {"type":"EQ","text":"="},
+  {"type":"N","text":"n"},
+  {"type":"NEWLINE","text":"\r\n"}
+]

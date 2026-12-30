@@ -1,9 +1,5 @@
 package io.github.timeraider4u.antlr4emf.testing;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -15,9 +11,10 @@ import org.junit.jupiter.api.DynamicNode;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
 import org.junit.jupiter.api.io.TempDir;
+import org.opentest4j.AssertionFailedError;
 
 /**
- * Runs the test suites of a language. Extend it once per language:
+ * Runs the examples of a language. Extend it once per language:
  *
  * <pre>
  * class DotconfigSuitesTest extends LanguageSuites {
@@ -28,22 +25,33 @@ import org.junit.jupiter.api.io.TempDir;
  * }
  * </pre>
  *
- * <p>A suite is a file {@code *.suite.json} in {@code src/test/suites/} or a folder below it, next
- * to the input files it names. It gives the rule to parse from and a list of tests:
+ * <p>The examples live in {@code src/test/antlr4emf/<language id>/}, one file per test, in a folder
+ * {@code valid/}: each must parse from the start rule without errors. Any other folder there is a
+ * group that holds {@code valid/} and groups again, such as {@code basic/valid/}. Under {@code
+ * rules/<rule>/}, examples are parsed from that rule instead, such as {@code
+ * rules/assignment/valid/hex.config}. Other files, such as {@code .gitkeep}, are left alone.
  *
- * <pre>
- * { "rule": "file",
- *   "tests": [
- *     { "name": "one assignment", "input": "A=y\n",
- *       "tokens": [{"NAME": "A"}, {"EQ": "="}, {"Y": "y"}, {"NEWLINE": "\n"}],
- *       "tree": "(file ...)",
- *       "model": {"class": "File", "line": [...]} } ] }
- * </pre>
+ * <p>Each example runs in stages, so a failure shows which step is wrong. Next to {@code
+ * foo.config}:
  *
- * <p>Each test runs in stages, so a failure shows which step is wrong: tokens, if expected; syntax,
- * always; parse tree, if expected; and model, always. See {@link Example} for the keys of a test.
+ * <ol>
+ *   <li>{@code foo.config.tokens.json}, if it exists, holds the expected tokens;
+ *   <li>the syntax is always checked;
+ *   <li>{@code foo.config.tree}, if it exists, holds the expected parse tree;
+ *   <li>the model must survive XMI, and equal {@code foo.config.xmi} if that exists.
+ * </ol>
+ *
+ * <p>Run the tests with {@code -Dantlr4emf.updateExpected=true} to write the expectation files from
+ * the current output: this rewrites those that exist and creates the model files for every example.
+ * Review the diff before committing.
  */
 public abstract class LanguageSuites {
+
+  /** The system property that turns on writing the expectation files. */
+  public static final String UPDATE_PROPERTY = "antlr4emf.updateExpected";
+
+  private static final String VALID = "valid";
+  private static final String RULES = "rules";
 
   /** For the XMI files of the model stage. */
   @TempDir protected Path temporaryFolder;
@@ -56,74 +64,99 @@ public abstract class LanguageSuites {
   protected abstract Language language();
 
   /**
-   * The folder of suites, {@code src/test/suites} unless overridden. Relative paths start at the
-   * module, where Gradle runs the tests.
+   * The language's folder of examples, {@code src/test/antlr4emf/<language id>} unless overridden.
+   * Relative paths start at the module, where Gradle runs the tests.
    *
    * @return the folder
    */
-  protected Path suiteFolder() {
-    return Path.of("src/test/suites");
+  protected Path suitesRoot() {
+    return Path.of("src", "test", "antlr4emf", language().id());
   }
 
   /**
-   * One container per suite and per test, with one test per stage.
+   * Whether to write the expectation files instead of comparing with them.
+   *
+   * @return the value of the system property {@value #UPDATE_PROPERTY}
+   */
+  protected boolean updateExpected() {
+    return Boolean.getBoolean(UPDATE_PROPERTY);
+  }
+
+  /**
+   * One container per folder and per example, with one test per stage.
    *
    * @return the tests
-   * @throws IOException if a suite cannot be read
+   * @throws IOException if a folder cannot be listed
    */
   @TestFactory
   public Stream<DynamicNode> suites() throws IOException {
-    Path root = suiteFolder();
-    List<Path> files;
-    try (Stream<Path> walk = Files.walk(root)) {
-      files = walk.filter(p -> p.toString().endsWith(".suite.json")).sorted().toList();
+    Path root = suitesRoot();
+    if (!Files.isDirectory(root)) {
+      return Stream.of(
+          DynamicTest.dynamicTest(
+              "examples folder exists",
+              () -> {
+                throw new AssertionFailedError("no examples folder at " + root.toAbsolutePath());
+              }));
     }
-    if (files.isEmpty()) {
-      throw new IOException("no *.suite.json in " + root.toAbsolutePath());
-    }
-    List<DynamicNode> suites = new ArrayList<>();
-    for (Path file : files) {
-      String name = root.relativize(file).toString();
-      suites.add(DynamicContainer.dynamicContainer(name, file.toUri(), tests(file).stream()));
-    }
-    return suites.stream();
-  }
-
-  private List<DynamicNode> tests(Path file) throws IOException {
-    JsonObject suite;
-    try {
-      suite = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
-    } catch (JsonParseException | IllegalStateException e) {
-      throw new IOException(file + " is not a JSON object", e);
-    }
-    String rule = suite.has("rule") ? suite.get("rule").getAsString() : null;
-    List<DynamicNode> tests = new ArrayList<>();
-    for (JsonElement entry : suite.getAsJsonArray("tests")) {
-      try {
-        Example example = Example.read(entry.getAsJsonObject(), rule, file.getParent());
-        tests.add(DynamicContainer.dynamicContainer(example.name(), stages(example)));
-      } catch (JsonParseException e) {
-        throw new IOException(file + ": " + e.getMessage(), e);
+    List<DynamicNode> nodes = new ArrayList<>();
+    for (Path dir : directories(root)) {
+      String name = dir.getFileName().toString();
+      if (name.equals(RULES)) {
+        List<DynamicNode> rules = new ArrayList<>();
+        for (Path rule : directories(dir)) {
+          String ruleName = rule.getFileName().toString();
+          rules.add(container(ruleName, rule, folder(rule, ruleName)));
+        }
+        nodes.add(container(name, dir, rules));
+      } else {
+        nodes.add(container(name, dir, folder(dir, language().startRule())));
       }
     }
+    return nodes.stream();
+  }
+
+  /** The examples in {@code valid/}, or the groups of a folder. */
+  private List<DynamicNode> folder(Path dir, String rule) throws IOException {
+    List<DynamicNode> nodes = new ArrayList<>();
+    if (dir.getFileName().toString().equals(VALID)) {
+      Stages stages = new Stages(language(), rule, updateExpected());
+      for (Path example :
+          list(dir).filter(Files::isRegularFile).filter(Expected::isExample).toList()) {
+        nodes.add(container(example.getFileName().toString(), example, tests(stages, example)));
+      }
+      return nodes;
+    }
+    for (Path sub : directories(dir)) {
+      nodes.add(container(sub.getFileName().toString(), sub, folder(sub, rule)));
+    }
+    return nodes;
+  }
+
+  private List<DynamicNode> tests(Stages stages, Path example) {
+    List<DynamicNode> tests = new ArrayList<>();
+    if (Files.exists(Expected.of(example, Expected.TOKENS))) {
+      tests.add(DynamicTest.dynamicTest("tokens", () -> stages.tokens(example)));
+    }
+    tests.add(DynamicTest.dynamicTest("syntax", () -> stages.syntax(example)));
+    if (Files.exists(Expected.of(example, Expected.TREE))) {
+      tests.add(DynamicTest.dynamicTest("parse tree", () -> stages.tree(example)));
+    }
+    tests.add(DynamicTest.dynamicTest("model", () -> stages.model(example, temporaryFolder)));
     return tests;
   }
 
-  private Stream<DynamicNode> stages(Example example) {
-    if (example.rule() == null) {
-      throw new JsonParseException(example.name() + ": no rule, in the test or the suite");
+  private static DynamicContainer container(String name, Path path, List<DynamicNode> children) {
+    return DynamicContainer.dynamicContainer(name, path.toUri(), children.stream());
+  }
+
+  private static List<Path> directories(Path dir) throws IOException {
+    return list(dir).filter(Files::isDirectory).toList();
+  }
+
+  private static Stream<Path> list(Path dir) throws IOException {
+    try (Stream<Path> entries = Files.list(dir)) {
+      return entries.sorted().toList().stream();
     }
-    Language language = language();
-    List<DynamicNode> stages = new ArrayList<>();
-    if (example.tokens() != null) {
-      stages.add(DynamicTest.dynamicTest("tokens", () -> Stages.tokens(language, example)));
-    }
-    stages.add(DynamicTest.dynamicTest("syntax", () -> Stages.syntax(language, example)));
-    if (example.tree() != null) {
-      stages.add(DynamicTest.dynamicTest("parse tree", () -> Stages.tree(language, example)));
-    }
-    stages.add(
-        DynamicTest.dynamicTest("model", () -> Stages.model(language, example, temporaryFolder)));
-    return stages.stream();
   }
 }

@@ -46,9 +46,9 @@ record Parsed(Parser parser, ParseTree tree, List<String> errors) {
     return new Parsed(parser, invoke(parser, rule), errors);
   }
 
-  /** The tree in ANTLR's notation, such as {@code (file (line ...) <EOF>)}. */
+  /** The tree as {@link TreeText} writes it. */
   String treeText() {
-    return tree.toStringTree(parser);
+    return TreeText.of(tree, parser);
   }
 
   private static ParseTree invoke(Parser parser, String rule) {

@@ -22,6 +22,16 @@ public class PairsLanguage implements Language {
   public static final EPackage METAMODEL = load();
 
   @Override
+  public String id() {
+    return "pairs";
+  }
+
+  @Override
+  public String startRule() {
+    return "list";
+  }
+
+  @Override
   public Lexer lexer(CharStream input) {
     return new PairsLexer(input);
   }
