@@ -15,7 +15,7 @@ needed.
 ## Status
 
 Work has started again after the 2017 proposal. The build is set up, and the
-first language is written by hand (`example-dotconfig/`, phase 1 of the plan);
+first language is written by hand (`example-dotconfig/`);
 no generator code exists yet.
 
 The 2017 proposal, the ANTLR 4.5.4 snapshot and the original scripts are kept

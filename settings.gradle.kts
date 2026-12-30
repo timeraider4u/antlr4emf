@@ -24,5 +24,5 @@ rootProject.name = "antlr4emf"
 include("antlr4emf-generator")
 include("antlr4emf-runtime")
 include("antlr4emf-testing")
-// Languages written by hand (phases 1 and 2 of the plan); not published.
+// Languages written by hand; not published.
 include("example-dotconfig")

@@ -1,5 +1,5 @@
-// Phase 1 of the plan: the .config language of the Linux kernel, with its metamodel and the code
-// that fills it written by hand. Phase 3 replaces both by generated ones; not published.
+// The .config language of the Linux kernel, with its metamodel and the code that fills it written
+// by hand, until generated ones replace both; not published.
 // The grammars are copied unchanged from antlr4ide-lsp (kefax-lsp/src/main/antlr/dotconfig/, MIT,
 // same author), so the parser keeps kefax's package at.jku.weiner.kefax.dotconfig.
 plugins {
