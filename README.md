@@ -22,6 +22,21 @@ on the `legacy` branch and tag.
 
 ## Modules
 
+The generator runs in the build, the runtime when files are parsed:
+
+```mermaid
+flowchart LR
+  subgraph build["During the build, run by antlr4emf-gradle-plugin"]
+    grammar[".g4 grammar<br/><small>unedited</small>"] --> generator["antlr4emf-generator<br/><small>applies the mapping rules</small>"]
+    generator --> output[".ecore, classes<br/><small>and the ANTLR parser</small>"]
+  end
+  subgraph run["When the application parses a file"]
+    input["Input file<br/><small>such as a .config</small>"] --> runtime["antlr4emf-runtime<br/><small>parses and fills the model</small>"]
+    runtime --> model["EMF model<br/><small>saved as XMI, for example</small>"]
+  end
+  output -- used by --> runtime
+```
+
 | Folder | Contents | Used |
 | --- | --- | --- |
 | `antlr4emf-generator/` | Turns a `.g4` grammar into an `.ecore` metamodel and its EMF classes | During the build |
@@ -32,6 +47,28 @@ on the `legacy` branch and tag.
 
 The generator's tests record which alternative ANTLR reports as matched
 (`AltNumberTest`), for repeated groups and left recursion too.
+
+## From grammar to metamodel
+
+The generator follows these rules. The languages written by hand follow them
+too, so they test the rules before the generator exists.
+
+| In the grammar | In the metamodel |
+| --- | --- |
+| Parser rule | Class |
+| Reference to a parser rule | Containment reference |
+| Token | String attribute |
+| No suffix, `?`, `+`, `*` | 1..1, 0..1, 1..\*, 0..\* |
+| The same element in several places | Numbered features, such as `public_1` and `public_2` |
+| Group in brackets that repeats | Its own class, such as `myrule_internal_group_1` |
+| Token with fixed text, such as `=`, `NEWLINE` or `EOF` | Left out, unless it tells alternatives apart, such as `y`, `n` and `m` in a tristate |
+| Element in one of several alternatives | 0..1, as only one alternative matches |
+| `x (SEP x)*` with a separator of fixed text | One list `x`, 1..\*, instead of `x_1` and a group class |
+
+ANTLR does not always say which alternative matched: it gives no number per
+group, and a wrong one for left recursion (see `AltNumberTest`). The proposed
+way is to match the ordered children of each node against the alternatives and
+groups of its rule.
 
 ## Build
 
