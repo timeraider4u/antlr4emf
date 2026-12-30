@@ -14,7 +14,7 @@ import org.eclipse.emf.ecore.EPackage;
 /** The Linux kernel's {@code .config} files as EMF models, in dynamic EMF. */
 public final class Dotconfig {
 
-  private static final EPackage METAMODEL = loadMetamodel();
+  private static final EPackage METAMODEL = loadMetamodel("dotconfig.ecore");
 
   private Dotconfig() {}
 
@@ -51,9 +51,9 @@ public final class Dotconfig {
     return tree.accept(new ModelBuilder(METAMODEL));
   }
 
-  private static EPackage loadMetamodel() {
+  static EPackage loadMetamodel(String resource) {
     try {
-      return Metamodels.load(Dotconfig.class, "dotconfig.ecore");
+      return Metamodels.load(Dotconfig.class, resource);
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }

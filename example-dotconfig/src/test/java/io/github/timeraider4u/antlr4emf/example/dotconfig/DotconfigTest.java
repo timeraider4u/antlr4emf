@@ -2,11 +2,13 @@ package io.github.timeraider4u.antlr4emf.example.dotconfig;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import io.github.timeraider4u.antlr4emf.runtime.XmiFiles;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -39,6 +41,13 @@ class DotconfigTest {
   void metamodelIsTheHandwrittenOne() {
     assertEquals("dotconfig", Dotconfig.metamodel().getName());
     assertFalse(Dotconfig.metamodel().getEClassifiers().isEmpty());
+  }
+
+  @Test
+  void missingMetamodelFailsUnchecked() {
+    UncheckedIOException error =
+        assertThrows(UncheckedIOException.class, () -> Dotconfig.loadMetamodel("none.ecore"));
+    assertTrue(error.getMessage().contains("none.ecore is missing"), error.getMessage());
   }
 
   /**
