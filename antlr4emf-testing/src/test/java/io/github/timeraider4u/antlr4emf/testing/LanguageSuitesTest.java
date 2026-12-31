@@ -1,6 +1,7 @@
 package io.github.timeraider4u.antlr4emf.testing;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import io.github.timeraider4u.antlr4emf.testing.pairs.PairsLanguage;
 import java.io.IOException;
@@ -29,6 +30,11 @@ class LanguageSuitesTest {
       @Override
       protected Path suitesRoot() {
         return root;
+      }
+
+      @Override
+      protected Path actualRoot() {
+        return folder.resolve("actual");
       }
     };
   }
@@ -91,6 +97,13 @@ class LanguageSuitesTest {
   }
 
   @Test
+  void actualFilesOfTheLastRunAreRemovedFirst() throws IOException {
+    write("actual/old/a.pairs.xmi", "");
+    assertEquals(List.of(), suitesIn(folder.resolve("none")).suites().toList());
+    assertFalse(Files.exists(folder.resolve("actual")));
+  }
+
+  @Test
   void defaultsFollowTheConventions() {
     LanguageSuites suites =
         new LanguageSuites() {
@@ -100,6 +113,6 @@ class LanguageSuitesTest {
           }
         };
     assertEquals(Path.of("src/test/antlr4emf/pairs"), suites.suitesRoot());
-    assertEquals(Boolean.getBoolean(LanguageSuites.UPDATE_PROPERTY), suites.updateExpected());
+    assertEquals(Path.of("build/antlr4emf/actual/pairs"), suites.actualRoot());
   }
 }

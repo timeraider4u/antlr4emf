@@ -6,10 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import org.opentest4j.AssertionFailedError;
 
-/**
- * The files next to an example that hold what its stages expect, and the update mode that writes
- * them from the current output.
- */
+/** The files next to an example that hold what its stages expect, and the actual files. */
 final class Expected {
 
   /** The expected tokens: a JSON array of {@code {"type": ..., "text": ...}}. Optional. */
@@ -18,14 +15,14 @@ final class Expected {
   /** The expected parse tree, as {@link TreeText} writes it. Optional. */
   static final String TREE = ".tree";
 
-  /** The expected model, as XMI. */
+  /** The expected model, as XMI. Required. */
   static final String MODEL = ".xmi";
 
   private Expected() {}
 
-  /** The file next to an example that holds one of its expectations. */
-  static Path of(Path example, String suffix) {
-    return example.resolveSibling(example.getFileName() + suffix);
+  /** The file next to a file that holds one of its expectations, such as {@code foo.config.xmi}. */
+  static Path of(Path file, String suffix) {
+    return file.resolveSibling(file.getFileName() + suffix);
   }
 
   static String read(Path file) throws IOException {
@@ -33,30 +30,19 @@ final class Expected {
   }
 
   /**
-   * Compares text with the expected file, or writes the file in update mode.
+   * A failure for an expected file that differs from what the example gave.
    *
+   * @param file the expected file
+   * @param actual the actual file, named in the message if it was written
    * @param message what a difference means, such as "the grammar is wrong"
    */
-  static void text(Path file, String actual, boolean update, String message) throws IOException {
-    if (update) {
-      Files.writeString(file, actual, StandardCharsets.UTF_8);
-      return;
-    }
-    String expected = read(file);
-    if (!expected.equals(actual)) {
-      throw mismatch(file, message, expected, actual);
-    }
-  }
-
-  static AssertionFailedError mismatch(Path file, String message, String expected, String actual) {
+  static AssertionFailedError mismatch(
+      Path file, Path actual, String message, String expected, String actualText) {
+    String copy =
+        Files.exists(actual)
+            ? ". If " + actual + " is right, copy it over"
+            : "; there is no actual file, as the example has syntax errors";
     return new AssertionFailedError(
-        message
-            + ": "
-            + file.getFileName()
-            + " does not match. If the change is intended, run the tests with -D"
-            + LanguageSuites.UPDATE_PROPERTY
-            + "=true and review the diff.",
-        expected,
-        actual);
+        message + ": " + file.getFileName() + " does not match" + copy + ".", expected, actualText);
   }
 }

@@ -85,15 +85,19 @@ next to `foo.config`:
 
 | File | Stage | Needed |
 | --- | --- | --- |
-| `foo.config.tokens.json` | The lexer gives these tokens | Optional |
-| (none) | The file parses without errors | Always runs |
+| `foo.config.tokens.json` | The lexer gives these tokens, compared as JSON | Optional |
+| (none) | The file lexes and parses without errors | Always runs |
 | `foo.config.tree` | The parser builds this tree, one node per line | Optional |
-| `foo.config.xmi` | The model equals this one; it must survive XMI in any case | Optional |
+| `foo.config.xmi` | The model equals this one, compared as a model; it must survive saving and loading as XMI in any case | Required |
 
-`./gradlew test -Dantlr4emf.updateExpected=true` writes the expected files from
-the current output: it rewrites those that exist and creates the `.xmi` files.
-Review the diff before committing. See `LanguageSuites` in `antlr4emf-testing`,
-and `example-dotconfig/src/test/antlr4emf/dotconfig/` for examples.
+Each run writes what every example gives to `build/antlr4emf/actual/<language
+id>/`, in the same layout: `foo.config.tokens.json`, `foo.config.tree` and
+`foo.config.xmi`. An example with syntax errors writes none of them, one whose
+model cannot be built writes no model. A failure names the actual file: if it is
+right, copy it next to the example, either only the `.xmi` or the tokens and the
+tree as well. Tests never write into `src/test/`. See `LanguageSuites` in
+`antlr4emf-testing`, and `example-dotconfig/src/test/antlr4emf/dotconfig/` for
+examples.
 
 ## Build
 

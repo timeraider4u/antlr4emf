@@ -1,15 +1,10 @@
-// For modules with examples for antlr4emf-testing in src/test/antlr4emf/. Gradle passes no system
-// properties to tests and does not know the examples are inputs:
-//   ./gradlew test -Dantlr4emf.updateExpected=true   writes the expectation files.
+// For modules with examples for antlr4emf-testing in src/test/antlr4emf/. Gradle does not know
+// that the examples are inputs of the tests, nor that the actual files they write are outputs.
 plugins {
     java
 }
 
 tasks.named<Test>("test") {
     inputs.files(fileTree("src/test/antlr4emf")).withPathSensitivity(PathSensitivity.RELATIVE)
-    val update = providers.systemProperty("antlr4emf.updateExpected")
-    if (update.isPresent) {
-        systemProperty("antlr4emf.updateExpected", update.get())
-        outputs.upToDateWhen { false }
-    }
+    outputs.dir(layout.buildDirectory.dir("antlr4emf/actual"))
 }

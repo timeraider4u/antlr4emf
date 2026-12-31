@@ -13,6 +13,6 @@
     <eStructuralFeatures xsi:type="ecore:EAttribute" name="value" lowerBound="1"
         eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
   </eClassifiers>
-  <!-- Only for the test that a subclass is named in the JSON form. -->
+  <!-- Only for the test of a model that changes when saved as XMI. -->
   <eClassifiers xsi:type="ecore:EClass" name="SpecialPair" eSuperTypes="#//Pair"/>
 </ecore:EPackage>

@@ -43,9 +43,7 @@ public class PairsLanguage implements Language {
 
   @Override
   public EObject model(ParseTree tree) {
-    return tree instanceof PairsParser.ListContext list
-        ? list(list)
-        : pair((PairsParser.PairContext) tree);
+    return list((PairsParser.ListContext) tree);
   }
 
   /** Creates an object of a class of the metamodel. */

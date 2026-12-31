@@ -6,13 +6,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.PathMatcher;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DynamicContainer;
 import org.junit.jupiter.api.DynamicNode;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
-import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Runs the examples of a language. Extend it once per language:
@@ -37,23 +37,20 @@ import org.junit.jupiter.api.io.TempDir;
  * foo.config}:
  *
  * <ol>
- *   <li>{@code foo.config.tokens.json}, if it exists, holds the expected tokens;
- *   <li>the syntax is always checked;
- *   <li>{@code foo.config.tree}, if it exists, holds the expected parse tree;
- *   <li>the model must survive XMI, and equal {@code foo.config.xmi} if that exists.
+ *   <li>{@code foo.config.tokens.json}, if it exists, holds the expected tokens, compared as JSON;
+ *   <li>the example must lex and parse without errors;
+ *   <li>{@code foo.config.tree}, if it exists, holds the expected parse tree, compared as text;
+ *   <li>{@code foo.config.xmi} must exist and hold the expected model, compared as a model; the
+ *       model must also survive saving and loading as XMI.
  * </ol>
  *
- * <p>Run the tests with {@code -Dantlr4emf.updateExpected=true} to write the expectation files from
- * the current output: this rewrites those that exist and creates the model files for every example.
- * Review the diff before committing.
+ * <p>Each run first empties {@linkplain #actualRoot() the folder of actual files}, then writes what
+ * every example gives there, in the same layout: {@code foo.config.tokens.json}, {@code
+ * foo.config.tree} and {@code foo.config.xmi}. An example with syntax errors writes none of them,
+ * one whose model cannot be built writes no model. A failure names the actual file; copy it next to
+ * the example if it is right. A test run never writes next to the examples.
  */
 public abstract class LanguageSuites {
-
-  /** The system property that turns on writing the expectation files. */
-  public static final String UPDATE_PROPERTY = "antlr4emf.updateExpected";
-
-  /** For the XMI files of the model stage. */
-  @TempDir protected Path temporaryFolder;
 
   /**
    * The language under test.
@@ -73,22 +70,38 @@ public abstract class LanguageSuites {
   }
 
   /**
-   * Whether to write the expectation files instead of comparing with them.
+   * The folder of the actual files, {@code build/antlr4emf/actual/<language id>} unless overridden.
+   * Relative paths start at the module, where Gradle runs the tests.
    *
-   * @return the value of the system property {@value #UPDATE_PROPERTY}
+   * @return the folder
    */
-  protected boolean updateExpected() {
-    return Boolean.getBoolean(UPDATE_PROPERTY);
+  protected Path actualRoot() {
+    return Path.of("build", "antlr4emf", "actual", language().id());
+  }
+
+  /** Where the examples are, which files are examples and how they are parsed. */
+  private record Suite(
+      Language language, String rule, List<PathMatcher> patterns, Path root, Path actualRoot) {
+
+    boolean isExample(Path file) {
+      return patterns.stream().anyMatch(pattern -> pattern.matches(file.getFileName()));
+    }
+
+    Example example(Path file) {
+      return new Example(language, rule, file, actualRoot.resolve(root.relativize(file)));
+    }
   }
 
   /**
    * One container per folder and per example, with one test per stage.
    *
    * @return the tests
-   * @throws IOException if a folder cannot be listed
+   * @throws IOException if a folder cannot be listed or the actual files cannot be removed
    */
   @TestFactory
   public Stream<DynamicNode> suites() throws IOException {
+    Path actualRoot = actualRoot();
+    delete(actualRoot);
     Path root = suitesRoot();
     if (!Files.isDirectory(root)) {
       return Stream.empty();
@@ -98,39 +111,50 @@ public abstract class LanguageSuites {
         language.filePatterns().stream()
             .map(pattern -> FileSystems.getDefault().getPathMatcher("glob:" + pattern))
             .toList();
-    return folder(root, patterns, new Stages(language, language.startRule(), updateExpected()))
-        .stream();
+    Suite suite = new Suite(language, language.startRule(), patterns, root, actualRoot);
+    return folder(root, suite).stream();
   }
 
   /** A container per group and per example in a folder, in the order of their names. */
-  private List<DynamicNode> folder(Path dir, List<PathMatcher> patterns, Stages stages)
-      throws IOException {
+  private static List<DynamicNode> folder(Path dir, Suite suite) throws IOException {
     List<DynamicNode> nodes = new ArrayList<>();
     for (Path entry : list(dir)) {
-      Path name = entry.getFileName();
-      if (name.toString().startsWith(".")) {
+      String name = entry.getFileName().toString();
+      if (name.startsWith(".")) {
         continue;
       }
       if (Files.isDirectory(entry)) {
-        nodes.add(container(name.toString(), entry, folder(entry, patterns, stages)));
-      } else if (patterns.stream().anyMatch(pattern -> pattern.matches(name))) {
-        nodes.add(container(name.toString(), entry, tests(stages, entry)));
+        nodes.add(container(name, entry, folder(entry, suite)));
+      } else if (suite.isExample(entry)) {
+        nodes.add(container(name, entry, tests(suite.example(entry))));
       }
     }
     return nodes;
   }
 
-  private List<DynamicNode> tests(Stages stages, Path example) {
+  private static List<DynamicNode> tests(Example example) {
     List<DynamicNode> tests = new ArrayList<>();
-    if (Files.exists(Expected.of(example, Expected.TOKENS))) {
-      tests.add(DynamicTest.dynamicTest("tokens", () -> stages.tokens(example)));
+    if (Files.exists(example.expected(Expected.TOKENS))) {
+      tests.add(DynamicTest.dynamicTest("tokens", example::tokens));
     }
-    tests.add(DynamicTest.dynamicTest("syntax", () -> stages.syntax(example)));
-    if (Files.exists(Expected.of(example, Expected.TREE))) {
-      tests.add(DynamicTest.dynamicTest("parse tree", () -> stages.tree(example)));
+    tests.add(DynamicTest.dynamicTest("syntax", example::syntax));
+    if (Files.exists(example.expected(Expected.TREE))) {
+      tests.add(DynamicTest.dynamicTest("parse tree", example::tree));
     }
-    tests.add(DynamicTest.dynamicTest("model", () -> stages.model(example, temporaryFolder)));
+    tests.add(DynamicTest.dynamicTest("model", example::model));
     return tests;
+  }
+
+  /** Deletes a folder with everything in it, if it exists. */
+  private static void delete(Path dir) throws IOException {
+    if (!Files.exists(dir)) {
+      return;
+    }
+    try (Stream<Path> paths = Files.walk(dir)) {
+      for (Path path : paths.sorted(Comparator.reverseOrder()).toList()) {
+        Files.delete(path);
+      }
+    }
   }
 
   private static DynamicContainer container(String name, Path path, List<DynamicNode> children) {
