@@ -1,0 +1,10 @@
+file
+  line
+    entry
+      assignment
+        y
+        =
+        value
+          tristate
+            y
+  <EOF>

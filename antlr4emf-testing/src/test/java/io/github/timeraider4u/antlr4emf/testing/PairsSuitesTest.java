@@ -2,7 +2,7 @@ package io.github.timeraider4u.antlr4emf.testing;
 
 import io.github.timeraider4u.antlr4emf.testing.pairs.PairsLanguage;
 
-/** The suites in src/test/suites pass for the Pairs language. */
+/** The examples in src/test/antlr4emf/pairs pass for the Pairs language. */
 class PairsSuitesTest extends LanguageSuites {
 
   @Override

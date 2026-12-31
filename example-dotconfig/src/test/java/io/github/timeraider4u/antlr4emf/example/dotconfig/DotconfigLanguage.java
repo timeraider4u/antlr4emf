@@ -3,6 +3,7 @@ package io.github.timeraider4u.antlr4emf.example.dotconfig;
 import at.jku.weiner.kefax.dotconfig.DotconfigLexer;
 import at.jku.weiner.kefax.dotconfig.DotconfigParser;
 import io.github.timeraider4u.antlr4emf.testing.Language;
+import java.util.List;
 import org.antlr.v4.runtime.CharStream;
 import org.antlr.v4.runtime.Lexer;
 import org.antlr.v4.runtime.Parser;
@@ -19,8 +20,8 @@ final class DotconfigLanguage implements Language {
   }
 
   @Override
-  public String startRule() {
-    return "file";
+  public List<String> filePatterns() {
+    return List.of("*.config");
   }
 
   @Override

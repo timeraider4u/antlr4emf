@@ -27,8 +27,8 @@ public class PairsLanguage implements Language {
   }
 
   @Override
-  public String startRule() {
-    return "list";
+  public List<String> filePatterns() {
+    return List.of("*.pairs");
   }
 
   @Override

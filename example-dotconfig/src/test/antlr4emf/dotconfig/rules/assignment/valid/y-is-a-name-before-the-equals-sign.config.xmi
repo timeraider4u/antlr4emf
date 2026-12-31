@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="ASCII"?>
-<dotconfig:Assignment xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:dotconfig="https://github.com/timeraider4u/antlr4emf/example/dotconfig" name="y">
-  <value>
-    <tristate y="y"/>
-  </value>
-</dotconfig:Assignment>

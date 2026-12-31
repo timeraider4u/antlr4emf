@@ -1,7 +1,6 @@
 package io.github.timeraider4u.antlr4emf.testing;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import io.github.timeraider4u.antlr4emf.testing.pairs.PairsLanguage;
 import java.io.IOException;
@@ -14,9 +13,8 @@ import org.junit.jupiter.api.DynamicNode;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.opentest4j.AssertionFailedError;
 
-/** The folder conventions: valid/, groups, rules/ and the expectation files. */
+/** The folder conventions: examples by file pattern, groups and the expectation files. */
 class LanguageSuitesTest {
 
   @TempDir Path folder;
@@ -52,27 +50,29 @@ class LanguageSuitesTest {
   }
 
   @Test
-  void foldersBecomeContainersAndExpectationFilesStages() throws IOException {
-    write("valid/a.pairs", "a=1");
-    write("valid/a.pairs.tokens.json", "[]");
-    write("valid/a.pairs.tree", "");
-    write("valid/a.pairs.xmi", "");
-    write("valid/.gitkeep", "");
-    write("basic/valid/b.pairs", "b=2");
-    write("basic/notes.txt", "not an example: outside valid/");
-    write("rules/pair/valid/c.pairs", "c=3");
+  void examplesMatchThePatternsAndFoldersAreGroups() throws IOException {
+    write("a.pairs", "a=1");
+    write("a.pairs.tokens.json", "[]");
+    write("a.pairs.tree", "");
+    write("a.pairs.xmi", "");
+    write(".gitkeep", "");
+    write(".hidden/d.pairs", "d=4");
+    write(".e.pairs", "e=5");
+    write("notes.txt", "not an example");
+    write("basic/b.pairs", "b=2");
+    write("basic/deeper/c.pairs", "c=3");
+    Files.createDirectories(folder.resolve("empty"));
 
     assertEquals(
-        "basic[valid[b.pairs[syntax model]]] rules[pair[valid[c.pairs[syntax model]]]]"
-            + " valid[a.pairs[tokens syntax parse tree model]]",
+        "a.pairs[tokens syntax parse tree model] basic[b.pairs[syntax model]"
+            + " deeper[c.pairs[syntax model]]] empty[]",
         names(suitesIn(folder).suites().toList()));
   }
 
   @Test
-  void examplesUnderRulesAreParsedFromThatRule() throws Throwable {
-    write("rules/pair/valid/c.pairs", "c=3");
-    DynamicContainer rules = (DynamicContainer) suitesIn(folder).suites().toList().get(0);
-    DynamicNode syntax = first(first(first(first(rules))));
+  void examplesAreParsedFromTheStartRule() throws Throwable {
+    write("c.pairs", "c=3, d=4");
+    DynamicNode syntax = first(suitesIn(folder).suites().toList().get(0));
     ((DynamicTest) syntax).getExecutable().execute();
   }
 
@@ -81,12 +81,13 @@ class LanguageSuitesTest {
   }
 
   @Test
-  void missingFolderFails() throws IOException {
-    Path missing = folder.resolve("none");
-    DynamicTest test = (DynamicTest) suitesIn(missing).suites().toList().get(0);
-    AssertionFailedError error =
-        assertThrows(AssertionFailedError.class, () -> test.getExecutable().execute());
-    assertEquals("no examples folder at " + missing.toAbsolutePath(), error.getMessage());
+  void missingFolderMeansNoExamples() throws IOException {
+    assertEquals(List.of(), suitesIn(folder.resolve("none")).suites().toList());
+  }
+
+  @Test
+  void startRuleIsTheFirstParserRule() {
+    assertEquals("list", new PairsLanguage().startRule());
   }
 
   @Test

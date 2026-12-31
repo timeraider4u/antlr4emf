@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="ASCII"?>
+<pairs:List xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:pairs="https://example.com/antlr4emf/pairs">
+  <pair key="c" value="3"/>
+</pairs:List>

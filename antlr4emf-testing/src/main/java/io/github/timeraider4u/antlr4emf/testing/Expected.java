@@ -23,15 +23,6 @@ final class Expected {
 
   private Expected() {}
 
-  /** Whether a file is an example: not an expectation file, and not a dot-file such as .gitkeep. */
-  static boolean isExample(Path file) {
-    String name = file.getFileName().toString();
-    return !name.startsWith(".")
-        && !name.endsWith(TOKENS)
-        && !name.endsWith(TREE)
-        && !name.endsWith(MODEL);
-  }
-
   /** The file next to an example that holds one of its expectations. */
   static Path of(Path example, String suffix) {
     return example.resolveSibling(example.getFileName() + suffix);

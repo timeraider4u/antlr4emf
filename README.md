@@ -75,11 +75,13 @@ groups of its rule.
 ## Test suites
 
 A language's examples live in `src/test/antlr4emf/<language id>/` of its
-module, one file per test, the same way antlr4ide-lsp lays out its suites.
-Examples in `valid/` must parse from the start rule without errors; under
-`rules/<rule>/valid/` they are parsed from that rule. Any other folder is a
-group that holds `valid/` and groups again. Each example runs in stages, so a
-failure shows which step is wrong; next to `foo.config`:
+module, one file per test: every file whose name matches one of the language's
+file patterns, such as `*.config`. Folders below it are groups, to any depth,
+and only sort the examples. Every example is parsed from the start rule, by
+default the first parser rule of the grammar. Other files, files and folders
+whose name starts with a dot, empty folders and a missing folder are left
+alone. Each example runs in stages, so a failure shows which step is wrong;
+next to `foo.config`:
 
 | File | Stage | Needed |
 | --- | --- | --- |

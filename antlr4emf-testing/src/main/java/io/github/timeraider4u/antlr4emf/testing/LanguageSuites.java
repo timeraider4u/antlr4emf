@@ -1,8 +1,10 @@
 package io.github.timeraider4u.antlr4emf.testing;
 
 import java.io.IOException;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.PathMatcher;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
@@ -11,7 +13,6 @@ import org.junit.jupiter.api.DynamicNode;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
 import org.junit.jupiter.api.io.TempDir;
-import org.opentest4j.AssertionFailedError;
 
 /**
  * Runs the examples of a language. Extend it once per language:
@@ -25,11 +26,12 @@ import org.opentest4j.AssertionFailedError;
  * }
  * </pre>
  *
- * <p>The examples live in {@code src/test/antlr4emf/<language id>/}, one file per test, in a folder
- * {@code valid/}: each must parse from the start rule without errors. Any other folder there is a
- * group that holds {@code valid/} and groups again, such as {@code basic/valid/}. Under {@code
- * rules/<rule>/}, examples are parsed from that rule instead, such as {@code
- * rules/assignment/valid/hex.config}. Other files, such as {@code .gitkeep}, are left alone.
+ * <p>The examples live in {@code src/test/antlr4emf/<language id>/}, one file per test: every file
+ * whose name matches one of the language's {@linkplain Language#filePatterns() file patterns}.
+ * Folders below it are groups, to any depth, and only sort the examples. Each example is parsed
+ * from the {@linkplain Language#startRule() start rule}. Everything else is left alone: other
+ * files, files and folders whose name starts with a dot, empty folders, and a missing folder, which
+ * means the language has no examples.
  *
  * <p>Each example runs in stages, so a failure shows which step is wrong. Next to {@code
  * foo.config}:
@@ -49,9 +51,6 @@ public abstract class LanguageSuites {
 
   /** The system property that turns on writing the expectation files. */
   public static final String UPDATE_PROPERTY = "antlr4emf.updateExpected";
-
-  private static final String VALID = "valid";
-  private static final String RULES = "rules";
 
   /** For the XMI files of the model stage. */
   @TempDir protected Path temporaryFolder;
@@ -92,43 +91,31 @@ public abstract class LanguageSuites {
   public Stream<DynamicNode> suites() throws IOException {
     Path root = suitesRoot();
     if (!Files.isDirectory(root)) {
-      return Stream.of(
-          DynamicTest.dynamicTest(
-              "examples folder exists",
-              () -> {
-                throw new AssertionFailedError("no examples folder at " + root.toAbsolutePath());
-              }));
+      return Stream.empty();
     }
-    List<DynamicNode> nodes = new ArrayList<>();
-    for (Path dir : directories(root)) {
-      String name = dir.getFileName().toString();
-      if (name.equals(RULES)) {
-        List<DynamicNode> rules = new ArrayList<>();
-        for (Path rule : directories(dir)) {
-          String ruleName = rule.getFileName().toString();
-          rules.add(container(ruleName, rule, folder(rule, ruleName)));
-        }
-        nodes.add(container(name, dir, rules));
-      } else {
-        nodes.add(container(name, dir, folder(dir, language().startRule())));
-      }
-    }
-    return nodes.stream();
+    Language language = language();
+    List<PathMatcher> patterns =
+        language.filePatterns().stream()
+            .map(pattern -> FileSystems.getDefault().getPathMatcher("glob:" + pattern))
+            .toList();
+    return folder(root, patterns, new Stages(language, language.startRule(), updateExpected()))
+        .stream();
   }
 
-  /** The examples in {@code valid/}, or the groups of a folder. */
-  private List<DynamicNode> folder(Path dir, String rule) throws IOException {
+  /** A container per group and per example in a folder, in the order of their names. */
+  private List<DynamicNode> folder(Path dir, List<PathMatcher> patterns, Stages stages)
+      throws IOException {
     List<DynamicNode> nodes = new ArrayList<>();
-    if (dir.getFileName().toString().equals(VALID)) {
-      Stages stages = new Stages(language(), rule, updateExpected());
-      for (Path example :
-          list(dir).filter(Files::isRegularFile).filter(Expected::isExample).toList()) {
-        nodes.add(container(example.getFileName().toString(), example, tests(stages, example)));
+    for (Path entry : list(dir)) {
+      Path name = entry.getFileName();
+      if (name.toString().startsWith(".")) {
+        continue;
       }
-      return nodes;
-    }
-    for (Path sub : directories(dir)) {
-      nodes.add(container(sub.getFileName().toString(), sub, folder(sub, rule)));
+      if (Files.isDirectory(entry)) {
+        nodes.add(container(name.toString(), entry, folder(entry, patterns, stages)));
+      } else if (patterns.stream().anyMatch(pattern -> pattern.matches(name))) {
+        nodes.add(container(name.toString(), entry, tests(stages, entry)));
+      }
     }
     return nodes;
   }
@@ -150,13 +137,9 @@ public abstract class LanguageSuites {
     return DynamicContainer.dynamicContainer(name, path.toUri(), children.stream());
   }
 
-  private static List<Path> directories(Path dir) throws IOException {
-    return list(dir).filter(Files::isDirectory).toList();
-  }
-
-  private static Stream<Path> list(Path dir) throws IOException {
+  private static List<Path> list(Path dir) throws IOException {
     try (Stream<Path> entries = Files.list(dir)) {
-      return entries.sorted().toList().stream();
+      return entries.sorted().toList();
     }
   }
 }
