@@ -1,0 +1,5 @@
+[
+  {"type":"NAME","text":"CONFIG_X"},
+  {"type":"EQ","text":"="},
+  {"type":"INT","text":"-1"}
+]

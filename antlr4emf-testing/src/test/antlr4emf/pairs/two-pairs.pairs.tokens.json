@@ -1,0 +1,14 @@
+[
+  {"type":"KEY","text":"a"},
+  {"type":"WS","text":" "},
+  {"type":"'='","text":"="},
+  {"type":"WS","text":" "},
+  {"type":"VALUE","text":"1"},
+  {"type":"','","text":","},
+  {"type":"WS","text":" "},
+  {"type":"KEY","text":"b"},
+  {"type":"WS","text":" "},
+  {"type":"'='","text":"="},
+  {"type":"WS","text":" "},
+  {"type":"VALUE","text":"2"}
+]

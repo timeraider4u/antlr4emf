@@ -14,8 +14,9 @@ needed.
 
 ## Status
 
-Work has started again after the 2017 proposal. The build is set up; no
-generator code exists yet.
+Work has started again after the 2017 proposal. The build is set up, and the
+first language is written by hand (`example-dotconfig/`);
+no generator code exists yet.
 
 The 2017 proposal, the ANTLR 4.5.4 snapshot and the original scripts are kept
 on the `legacy` branch and tag.
@@ -41,8 +42,9 @@ flowchart LR
 | --- | --- | --- |
 | `antlr4emf-generator/` | Turns a `.g4` grammar into an `.ecore` metamodel and its EMF classes | During the build |
 | `antlr4emf-runtime/` | Turns a parsed file into an EMF model; saves and loads models as XMI | When the application runs |
-| `antlr4emf-testing/` | Runs the test suites of a language | In tests |
+| `antlr4emf-testing/` | Runs the test suites of a language: tokens, syntax, parse tree and model | In tests |
 | `antlr4emf-gradle-plugin/` | The Gradle plugin `io.github.timeraider4u.antlr4emf`, which connects the other three; a build of its own | During the build |
+| `example-dotconfig/` | The Linux kernel's `.config` files as EMF models, with metamodel and model builder written by hand; not published | |
 | `testing/` | The test grammars from 2017; `testing/corner-cases/` describes the wanted metamodels | |
 
 The generator's tests record which alternative ANTLR reports as matched
@@ -69,6 +71,33 @@ ANTLR does not always say which alternative matched: it gives no number per
 group, and a wrong one for left recursion (see `AltNumberTest`). The proposed
 way is to match the ordered children of each node against the alternatives and
 groups of its rule.
+
+## Test suites
+
+A language's examples live in `src/test/antlr4emf/<language id>/` of its
+module, one file per test: every file whose name matches one of the language's
+file patterns, such as `*.config`. Folders below it are groups, to any depth,
+and only sort the examples. Every example is parsed from the start rule, by
+default the first parser rule of the grammar. Other files, files and folders
+whose name starts with a dot, empty folders and a missing folder are left
+alone. Each example runs in stages, so a failure shows which step is wrong;
+next to `foo.config`:
+
+| File | Stage | Needed |
+| --- | --- | --- |
+| `foo.config.tokens.json` | The lexer gives these tokens, compared as JSON | Optional |
+| (none) | The file lexes and parses without errors | Always runs |
+| `foo.config.tree` | The parser builds this tree, one node per line | Optional |
+| `foo.config.xmi` | The model equals this one, compared as a model; it must survive saving and loading as XMI in any case | Required |
+
+Each run writes what every example gives to `build/antlr4emf/actual/<language
+id>/`, in the same layout: `foo.config.tokens.json`, `foo.config.tree` and
+`foo.config.xmi`. An example with syntax errors writes none of them, one whose
+model cannot be built writes no model. A failure names the actual file: if it is
+right, copy it next to the example, either only the `.xmi` or the tokens and the
+tree as well. Tests never write into `src/test/`. See `LanguageSuites` in
+`antlr4emf-testing`, and `example-dotconfig/src/test/antlr4emf/dotconfig/` for
+examples.
 
 ## Build
 

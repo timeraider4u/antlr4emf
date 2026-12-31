@@ -1,0 +1,5 @@
+[
+  {"type":"NAME","text":"CONFIG_PHYSICAL_START"},
+  {"type":"EQ","text":"="},
+  {"type":"HEX","text":"0x1000000"}
+]

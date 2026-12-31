@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="ASCII"?>
+<dotconfig:File xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:dotconfig="https://github.com/timeraider4u/antlr4emf/example/dotconfig">
+  <line>
+    <entry>
+      <assignment name="CONFIG_A">
+        <value>
+          <tristate y="y"/>
+        </value>
+      </assignment>
+    </entry>
+  </line>
+  <line/>
+</dotconfig:File>

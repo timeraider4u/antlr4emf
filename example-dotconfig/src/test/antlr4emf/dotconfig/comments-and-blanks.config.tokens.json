@@ -1,0 +1,15 @@
+[
+  {"type":"COMMENT","text":"#"},
+  {"type":"NEWLINE","text":"\n"},
+  {"type":"WS","text":"  "},
+  {"type":"COMMENT","text":"# a comment"},
+  {"type":"NEWLINE","text":"\n"},
+  {"type":"NAME","text":"CONFIG_C"},
+  {"type":"WS","text":" "},
+  {"type":"EQ","text":"="},
+  {"type":"VALUE_WS","text":" "},
+  {"type":"N","text":"n"},
+  {"type":"VALUE_WS","text":" "},
+  {"type":"VALUE_COMMENT","text":"# off"},
+  {"type":"NEWLINE","text":"\n"}
+]

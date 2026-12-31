@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="ASCII"?>
+<dotconfig:File xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:dotconfig="https://github.com/timeraider4u/antlr4emf/example/dotconfig">
+  <line/>
+  <line/>
+  <line/>
+  <line/>
+  <line>
+    <entry>
+      <assignment name="CONFIG_CC_VERSION_TEXT">
+        <value string="&quot;gcc (Ubuntu 13.2.0) 13.2.0&quot;"/>
+      </assignment>
+    </entry>
+  </line>
+  <line>
+    <entry>
+      <assignment name="CONFIG_64BIT">
+        <value>
+          <tristate y="y"/>
+        </value>
+      </assignment>
+    </entry>
+  </line>
+  <line>
+    <entry>
+      <assignment name="CONFIG_NR_CPUS">
+        <value int="64"/>
+      </assignment>
+    </entry>
+  </line>
+  <line>
+    <entry>
+      <assignment name="CONFIG_KVM">
+        <value>
+          <tristate m="m"/>
+        </value>
+      </assignment>
+    </entry>
+  </line>
+  <line/>
+  <line/>
+  <line/>
+  <line/>
+  <line>
+    <entry>
+      <notSet not_set="# CONFIG_EXPERT is not set"/>
+    </entry>
+  </line>
+  <line>
+    <entry>
+      <assignment name="CONFIG_PHYSICAL_START">
+        <value hex="0x1000000"/>
+      </assignment>
+    </entry>
+  </line>
+  <line/>
+</dotconfig:File>

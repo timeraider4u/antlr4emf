@@ -1,0 +1,16 @@
+file
+  line
+  \n
+  line
+  \n
+  line
+    entry
+      assignment
+        CONFIG_C
+        =
+        value
+          tristate
+            n
+  \n
+  line
+  <EOF>

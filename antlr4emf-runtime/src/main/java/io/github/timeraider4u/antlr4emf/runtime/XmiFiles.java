@@ -3,12 +3,14 @@ package io.github.timeraider4u.antlr4emf.runtime;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.resource.ResourceSet;
 import org.eclipse.emf.ecore.resource.impl.ResourceSetImpl;
+import org.eclipse.emf.ecore.xmi.XMLResource;
 import org.eclipse.emf.ecore.xmi.impl.XMIResourceFactoryImpl;
 
 /** Saves EMF models as XMI files and loads them again, without Eclipse running. */
@@ -17,7 +19,7 @@ public final class XmiFiles {
   private XmiFiles() {}
 
   /**
-   * Saves a model to an XMI file.
+   * Saves a model to an XMI file, with lines ending in {@code \n} on every platform.
    *
    * @param root the model's root object; it is moved into the new resource
    * @param file the file to write
@@ -26,7 +28,7 @@ public final class XmiFiles {
   public static void save(EObject root, Path file) throws IOException {
     Resource resource = newResourceSet().createResource(uriOf(file));
     resource.getContents().add(root);
-    resource.save(null);
+    resource.save(Map.of(XMLResource.OPTION_LINE_DELIMITER, "\n"));
   }
 
   /**

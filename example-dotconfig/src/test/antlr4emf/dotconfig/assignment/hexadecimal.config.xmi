@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="ASCII"?>
+<dotconfig:File xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:dotconfig="https://github.com/timeraider4u/antlr4emf/example/dotconfig">
+  <line>
+    <entry>
+      <assignment name="CONFIG_PHYSICAL_START">
+        <value hex="0x1000000"/>
+      </assignment>
+    </entry>
+  </line>
+</dotconfig:File>

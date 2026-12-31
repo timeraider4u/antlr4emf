@@ -1,6 +1,7 @@
 package io.github.timeraider4u.antlr4emf.runtime;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -73,6 +74,7 @@ class XmiFilesTest {
     EObject loaded = XmiFiles.load(file, ePackage);
 
     assertTrue(Files.readString(file).contains("name=\"print\""));
+    assertFalse(Files.readString(file).contains("\r"), "lines end in \\n alone");
     assertTrue(EcoreUtil.equals(model(ePackage, "main", "print"), loaded));
   }
 

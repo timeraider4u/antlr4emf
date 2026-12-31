@@ -18,6 +18,7 @@ dependencies {
     jacocoAggregation(project(":antlr4emf-generator"))
     jacocoAggregation(project(":antlr4emf-runtime"))
     jacocoAggregation(project(":antlr4emf-testing"))
+    jacocoAggregation(project(":example-dotconfig"))
 }
 
 reporting {

@@ -7,6 +7,8 @@ antlr = "4.13.2"
 emf-ecore = "2.44.0"
 emf-ecore-xmi = "2.41.0"
 junit = "6.1.3"
+# Reads the test suites of antlr4emf-testing.
+gson = "2.15.0"
 # Code checks (decision 12). Renovate finds a version through a library or a
 # toolVersion; any other version needs a "renovate:" comment naming its artifact.
 errorprone = "2.54.0"
@@ -25,6 +27,7 @@ emf-ecore-xmi = { module = "org.eclipse.emf:org.eclipse.emf.ecore.xmi", version.
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 junit-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
 errorprone-core = { module = "com.google.errorprone:error_prone_core", version.ref = "errorprone" }
 # Gradle plugins used by the convention plugins in build-logic
 errorprone-gradle-plugin = { module = "net.ltgt.gradle:gradle-errorprone-plugin", version.ref = "errorprone-plugin" }
